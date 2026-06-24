@@ -1,0 +1,36 @@
+.sidebar-open-container {
+    display: flex;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    align-items: center;
+    gap: 10px;
+    background-color: var(--color-white);
+    padding: 10px;
+    border-radius: 30px;
+    padding-inline: 15px;
+
+    // --- НАСТРОЙКА ПЛАВНОГО ПОЯВЛЕНИЯ ---
+    opacity: 1;
+    transition: 
+        opacity 0.3s ease-in-out,
+        display 0.3s ease-in-out allow-discrete; // Позволяет анимировать плавное исчезновение [1.1.2]
+
+    &.is-hidden {
+        opacity: 0;
+        display: none;
+    }
+
+    // Стартовая точка анимации при удалении класса is-hidden [1.1.2]
+    @starting-style {
+        opacity: 0;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .sidebar-button {
+        transform: translateY(1px);
+    }
+}

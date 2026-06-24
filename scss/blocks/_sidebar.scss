@@ -1,0 +1,98 @@
+@use '../mixins' as *;
+@use '../media' as *;
+
+.sidebar {
+    // ИСПРАВЛЕНИЕ: Убираем display: none. Сайдбар теперь всегда в потоке
+    display: block;
+    flex-shrink: 0; // Запрещаем flex-контейнеру сжимать ширину сайдбара
+    min-height: 100%;
+    border: none;
+    background-color: var(--color-white);
+    width: 250px;
+    font-size: 17px;
+    padding-top: 10px;
+    padding-inline: 15px;
+
+    // --- ИСХОДНОЕ (ЗАКРЫТОЕ) СОСТОЯНИЕ ---
+    // Сдвигаем влево на -250px, чтобы он не занимал физического места
+    margin-left: -250px;
+
+    // Анимируем margin-left для плавного раздвижения контента
+    transition:
+        margin-left .3s ease-in-out;
+
+    @include tablet {
+        position: fixed; // Выводим сайдбар из общего потока
+        z-index: 100; // Поднимаем его выше списков задач
+        top: 0;
+        left: 0;
+        height: 100%;
+
+        // Оптимальный размер: фиксированная ширина, но не более 80% от ширины экрана,
+        // чтобы справа оставался зазор — так пользователь поймет, что это меню поверх контента
+        width: 280px;
+        max-width: 80vw;
+
+        // Сбрасываем сжатие контента, которое мы делали на десктопе
+        margin-left: 0;
+
+        // На мобильных для плавности анимации используем transform
+        transform: translateX(-100%);
+        transition:
+            transform 0.3s ease-in-out;
+    }
+
+    // --- ОТКРЫТОЕ СОСТОЯНИЕ ---
+    &.is-active {
+        margin-left: 0; // Возвращаем в поток (плавно раздвигает контент)
+
+        @include tablet {
+            transform: translateX(0);
+            margin-left: 0; // Сбрасываем margin-left в активном состоянии
+        }
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 25px;
+    }
+
+    .title {
+        font-size: 28px;
+    }
+
+    &__close-button {
+        color: gray;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        row-gap: 10px;
+    }
+
+    &__item {
+        position: relative;
+        cursor: pointer;
+        transition: all .2s ease-in-out;
+        // height: 40px;
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        transition: background-color .3s ease-in-out, border-radius .3s ease-in-out;
+
+        @include hover {
+            background-color: var(--color-bg);
+            border-radius: 10px;
+        }
+
+        &.is-active {
+
+            background-color: var(--color-bg);
+            border-radius: 10px;
+            font-weight: 600;
+        }
+    }
+}

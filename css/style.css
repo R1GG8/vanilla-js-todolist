@@ -1,0 +1,547 @@
+@charset "UTF-8";
+/**
+  Нормализация блочной модели
+ */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+/**
+  Убираем внутренние отступы слева тегам списков,
+  у которых есть атрибут class
+ */
+:where(ul, ol):where([class]) {
+  padding-left: 0;
+}
+
+/**
+  Убираем внешние отступы body и двум другим тегам,
+  у которых есть атрибут class
+ */
+body,
+:where(blockquote, figure, fieldset):where([class]) {
+  margin: 0;
+}
+
+/**
+  Убираем внешние отступы вертикали нужным тегам,
+  у которых есть атрибут class
+ */
+:where(h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+ol,
+dl):where([class]) {
+  margin-block: 0;
+}
+
+/**
+  Убираем стандартный маркер маркированному списку,
+  у которого есть атрибут class
+ */
+:where(ul[class]) {
+  list-style: none;
+}
+
+:where(address[class]) {
+  font-style: normal;
+}
+
+/**
+  Обнуляем вертикальные внешние отступы параграфа,
+  объявляем локальную переменную для внешнего отступа вниз,
+  чтобы избежать взаимодействие с более сложным селектором
+ */
+p {
+  --paragraphMarginBottom: 24px;
+  margin-block: 0;
+}
+
+/**
+  Внешний отступ вниз для параграфа без атрибута class,
+  который расположен не последним среди своих соседних элементов
+ */
+p:where(:not([class]):not(:last-child)) {
+  margin-bottom: var(--paragraphMarginBottom);
+}
+
+/**
+  Упрощаем работу с изображениями и видео
+ */
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/**
+  Наследуем свойства шрифт для полей ввода
+ */
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+html {
+  /**
+    Пригодится в большинстве ситуаций
+    (когда, например, нужно будет "прижать" футер к низу сайта)
+   */
+  height: 100%;
+  /**
+    Убираем скачок интерфейса по горизонтали
+    при появлении / исчезновении скроллбара
+   */
+  /* scrollbar-gutter: stable; */
+  /**
+    Плавный скролл
+   */
+  scroll-behavior: smooth;
+}
+
+body {
+  /**
+    Пригодится в большинстве ситуаций
+    (когда, например, нужно будет "прижать" футер к низу сайта)
+   */
+  min-height: 100%;
+  /**
+    Унифицированный интерлиньяж
+   */
+  line-height: 1.5;
+}
+
+/**
+  Курсор-рука при наведении на элемент
+ */
+button,
+label {
+  cursor: pointer;
+}
+
+/**
+  Убирает серую подсветку при тапе на мобильных устройствах (iOS/Android)
+ */
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/**
+  Приводим к единому цвету svg-элементы
+  (за исключением тех, у которых уже указан
+  атрибут fill со значением 'none' или начинается с 'url')
+ */
+:where([fill]:not([fill=none],
+[fill^=url])) {
+  fill: currentColor;
+}
+
+/**
+  Приводим к единому цвету svg-элементы
+  (за исключением тех, у которых уже указан
+  атрибут stroke со значением 'none')
+ */
+:where([stroke]:not([stroke=none],
+[stroke^=url])) {
+  stroke: currentColor;
+}
+
+/**
+  Чиним баг задержки смены цвета при взаимодействии с svg-элементами
+ */
+svg * {
+  transition-property: fill, stroke;
+}
+
+/**
+  Приведение рамок таблиц в классический 'collapse' вид
+ */
+:where(table) {
+  border-collapse: collapse;
+  border-color: currentColor;
+}
+
+/**
+  Удаляем все анимации и переходы для людей,
+  которые предпочитают их не использовать
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root {
+  --color-accent: #2C2C2C;
+  --color-bg: #F5F5F5;
+  --color-white: #FFFFFF;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background-color: var(--color-bg);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: 99;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+}
+
+@media (max-width: 1024px) {
+  body:has(.sidebar.is-active) {
+    overflow: hidden;
+  }
+  body:has(.sidebar.is-active)::before {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+body.stop-transitions * {
+  transition: none !important;
+  animation: none !important;
+}
+
+.container {
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.container .todolists-wrapper {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  padding-inline: 30px;
+}
+@media (max-width: 768px) {
+  .container .todolists-wrapper {
+    padding-top: 100px;
+    flex-direction: column;
+  }
+}
+
+.input {
+  border-radius: 8px;
+  border: 1px solid rgb(183, 173, 173);
+  height: 40px;
+  outline: none;
+  padding-left: 16px;
+  padding-block: 12px;
+}
+.input::-moz-placeholder {
+  color: rgb(183, 173, 173);
+}
+.input::placeholder {
+  color: rgb(183, 173, 173);
+}
+
+p {
+  margin: 0;
+}
+
+.todolist {
+  margin-top: 77px;
+  background-color: var(--color-white);
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  row-gap: 24px;
+  padding: 24px;
+  border-radius: 10px;
+  box-shadow: 0px 10px 20px 1px rgb(209, 201, 201);
+}
+@media (max-width: 768px) {
+  .todolist {
+    align-self: center;
+    margin-top: 0;
+  }
+}
+.todolist {
+  max-width: 400px;
+  width: 100%;
+}
+.todolist__title {
+  text-align: center;
+  font-size: 24px;
+}
+.todolist__add-form {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%; /* Форма растягивается на всю ширину родителя */
+}
+.todolist__add-input {
+  flex-grow: 1; /* Инпут заберет всё свободное место, сжимаясь или расширяясь */
+}
+.todolist__add-button {
+  height: 40px;
+  width: 55px;
+  border-radius: 10px;
+  background-color: var(--color-accent);
+  border: none;
+  color: var(--color-white);
+}
+.todolist__add-button:active {
+  transform: scale(0.9);
+  background-color: rgb(74, 72, 72);
+}
+.todolist__search-input {
+  width: 100%;
+}
+.todolist__tasks-quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 17px;
+}
+.todolist__tasks-quantity.is-hidden {
+  display: none;
+}
+.todolist__delete-all-button {
+  background-color: transparent;
+  border: none;
+  transition: all 0.2s ease-in-out;
+}
+@media (hover: hover) {
+  .todolist__delete-all-button:hover {
+    color: rgb(86, 85, 85);
+  }
+}
+@media (hover: none) {
+  .todolist__delete-all-button:active {
+    color: rgb(86, 85, 85);
+  }
+}
+.todolist__no-tasks-message {
+  display: none;
+  font-weight: 600;
+  font-size: 17px;
+}
+.todolist__no-tasks-message.is-active {
+  display: flex;
+  justify-content: center;
+}
+.todolist__no-found-tasks-message {
+  display: none;
+  font-weight: 600;
+  font-size: 17px;
+}
+.todolist__no-found-tasks-message.is-active {
+  display: flex;
+  justify-content: center;
+}
+.todolist__tasks {
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+}
+.todolist__task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgb(183, 173, 173);
+  border-radius: 8px;
+  padding-inline: 10px;
+}
+.todolist .completed .todolist__task-title {
+  text-decoration: line-through;
+}
+.todolist__task-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.todolist__status-checkbox {
+  min-width: 16px;
+  min-height: 16px;
+  color: var(--color-accent);
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.todolist__task-title {
+  word-break: break-all;
+}
+.todolist__delete-task-button {
+  background-color: transparent;
+  border: none;
+  font-size: 30px;
+  color: gray;
+  transition: color 0.3s ease-in-out;
+}
+@media (hover: hover) {
+  .todolist__delete-task-button:hover {
+    color: var(--color-accent);
+  }
+}
+@media (hover: none) {
+  .todolist__delete-task-button:active {
+    color: var(--color-accent);
+  }
+}
+.todolist .sortable-ghost {
+  opacity: 0.4;
+  box-shadow: 0 0 50px 5px rgb(122, 121, 121);
+}
+
+.sidebar-button {
+  background-color: transparent;
+  display: inline-flex;
+  border: none;
+  transform: translateY(3px);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.sidebar-button svg {
+  width: 100%;
+  height: auto;
+  color: currentColor;
+  transition: color 0.3s ease-in-out;
+}
+@media (hover: hover) {
+  .sidebar-button:hover {
+    background-color: rgb(239, 239, 239);
+    box-shadow: 0 0 5px 4px rgb(239, 239, 239);
+  }
+}
+@media (hover: none) {
+  .sidebar-button:active {
+    background-color: rgb(239, 239, 239);
+    box-shadow: 0 0 5px 4px rgb(239, 239, 239);
+  }
+}
+
+.sidebar {
+  display: block;
+  flex-shrink: 0;
+  min-height: 100%;
+  border: none;
+  background-color: var(--color-white);
+  width: 250px;
+  font-size: 17px;
+  padding-top: 10px;
+  padding-inline: 15px;
+  margin-left: -250px;
+  transition: margin-left 0.3s ease-in-out;
+}
+@media (max-width: 1024px) {
+  .sidebar {
+    position: fixed;
+    z-index: 100;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 280px;
+    max-width: 80vw;
+    margin-left: 0;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
+  }
+}
+.sidebar.is-active {
+  margin-left: 0;
+}
+@media (max-width: 1024px) {
+  .sidebar.is-active {
+    transform: translateX(0);
+    margin-left: 0;
+  }
+}
+.sidebar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+.sidebar .title {
+  font-size: 28px;
+}
+.sidebar__close-button {
+  color: gray;
+}
+.sidebar__list {
+  display: flex;
+  flex-direction: column;
+  row-gap: 10px;
+}
+.sidebar__item {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  transition: background-color 0.3s ease-in-out, border-radius 0.3s ease-in-out;
+}
+@media (hover: hover) {
+  .sidebar__item:hover {
+    background-color: var(--color-bg);
+    border-radius: 10px;
+  }
+}
+@media (hover: none) {
+  .sidebar__item:active {
+    background-color: var(--color-bg);
+    border-radius: 10px;
+  }
+}
+.sidebar__item.is-active {
+  background-color: var(--color-bg);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.sidebar-open-container {
+  display: flex;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--color-white);
+  padding: 10px;
+  border-radius: 30px;
+  padding-inline: 15px;
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out, display 0.3s ease-in-out allow-discrete;
+}
+.sidebar-open-container.is-hidden {
+  opacity: 0;
+  display: none;
+}
+@starting-style {
+  .sidebar-open-container {
+    opacity: 0;
+  }
+}
+.sidebar-open-container .title {
+  font-size: 24px;
+}
+.sidebar-open-container .sidebar-button {
+  transform: translateY(1px);
+}/*# sourceMappingURL=style.css.map */

@@ -1,0 +1,156 @@
+@use '../mixins' as *;
+@use '../media' as *;
+
+.todolist {
+    margin-top: 77px;
+    background-color: var(--color-white);
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    row-gap: 24px;
+    padding: 24px;
+    border-radius: 10px;
+    box-shadow: 0px 10px 20px 1px rgb(209, 201, 201);
+
+    @include mobile {
+        align-self: center;
+        margin-top: 0;  
+    }
+
+    max-width: 400px;   
+    width: 100%;
+
+    &__title {
+        text-align: center;
+        font-size: 24px;
+    }
+
+    &__add-form {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%; /* Форма растягивается на всю ширину родителя */
+    }
+
+    &__add-input {
+        flex-grow: 1; /* Инпут заберет всё свободное место, сжимаясь или расширяясь */
+    }
+
+    &__add-button {
+        height: 40px;
+        width: 55px;
+        border-radius: 10px;
+        background-color: var(--color-accent);
+        border: none;
+        color: var(--color-white);  
+
+        &:active {
+            transform: scale(0.9);
+            background-color: rgb(74, 72, 72);
+        }
+    }
+
+    &__search-input {
+        width: 100%;
+    }
+
+    &__tasks-quantity {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 600;
+        font-size: 17px;
+
+        &.is-hidden {
+            display: none;
+        }
+    }
+
+    &__delete-all-button {
+        background-color: transparent;
+        border: none;
+        transition: all .2s ease-in-out;
+
+        @include hover {
+            color: rgb(86, 85, 85);
+        }
+    }
+
+    &__no-tasks-message {
+        display: none;
+        font-weight: 600;
+        font-size: 17px;
+
+        &.is-active {
+            display: flex;
+            justify-content: center;
+        }
+    }
+
+    &__no-found-tasks-message {
+        display: none;
+        font-weight: 600;
+        font-size: 17px;
+
+        &.is-active {
+            display: flex;
+            justify-content: center;
+        }
+    }
+
+    &__tasks {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+    }
+
+    &__task {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid rgb(183, 173, 173);
+        border-radius: 8px;
+        padding-inline: 10px;
+    }
+
+    .completed {
+        .todolist__task-title {
+            text-decoration: line-through;
+        }
+    }
+
+    &__task-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__status-checkbox {
+        min-width: 16px;
+        min-height: 16px;
+        color: var(--color-accent);
+        accent-color: var(--color-accent);
+        cursor: pointer;
+    }
+
+    &__task-title {
+        word-break: break-all;
+    }
+
+    &__delete-task-button {
+        background-color: transparent;
+        border: none;
+        font-size: 30px;
+        color: gray;
+        transition: color .3s ease-in-out;
+
+        @include hover {
+            color: var(--color-accent);
+        }
+    }
+
+    .sortable-ghost {
+        opacity: 0.4;
+        box-shadow: 0 0 50px 5px rgb(122, 121, 121);
+    }
+}

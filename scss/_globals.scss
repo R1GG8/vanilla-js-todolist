@@ -1,0 +1,76 @@
+@use 'media' as *;
+@use 'mixins' as *;
+
+body {
+    font-family: system-ui, sans-serif;
+    background-color: var(--color-bg);
+}
+
+// Добавляем стили для псевдоэлемента body, который будет служить затемнением
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4); // Полупрозрачный черный фон
+    backdrop-filter: blur(2px); // Легкое размытие заднего плана (опционально)
+    z-index: 99; // Чуть ниже сайдбара (у которого z-index: 100)
+
+    // Изначально затемнение скрыто
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+}
+
+// Если внутри body есть активный сайдбар, то активируем затемнение и блокируем прокрутку страницы [21]
+body:has(.sidebar.is-active) {
+    @include tablet {
+        overflow: hidden; // Пользователь не сможет случайно проскроллить списки на фоне [21]
+
+        &::before {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+}
+
+body.stop-transitions * {
+    transition: none !important;
+    animation: none !important;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden; // ИСПРАВЛЕНИЕ: Предотвращает появление горизонтальной прокрутки при скрытии сайдбара
+
+    .todolists-wrapper {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        padding-inline: 30px;
+
+        @include mobile {
+            padding-top: 100px;
+            flex-direction: column;
+        }
+    }
+}
+
+.input {
+    border-radius: 8px;
+    border: 1px solid rgb(183, 173, 173);
+    height: 40px;
+    outline: none;
+    padding-left: 16px;
+    padding-block: 12px;
+
+    &::placeholder {
+        color: rgb(183, 173, 173);
+    }
+}
+
+p {
+    margin: 0;
+}
