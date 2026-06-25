@@ -27,16 +27,11 @@ export const loadStateForPeriod = (period) => {
     doneTasks.push(...loadedDoneTasks);
 };
 
-// Загружаем данные для сохраненного периода при первом старте приложения
-loadStateForPeriod(currentPeriod);
-
 export const getNextId = () => {
     const allIds = [...tasks, ...doneTasks].map(t => t.id);
     return (allIds.length > 0 ? Math.max(...allIds) : 0) + 1;
 };
 
-// Все остальные функции (removeActiveTask, addActiveTask и т.д.) остаются прежними!
-// Они автоматически будут изменять данные нужного периода и вызывать правильное сохранение.
 export const updateTasksOrder = (newTasks) => {
     tasks.length = 0;
     tasks.push(...newTasks);
